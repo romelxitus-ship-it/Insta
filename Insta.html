@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Recuperação de Contas</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --purple: #6b21a8;
+      --purple-mid: #9333ea;
+      --pink: #ec4899;
+      --pink-light: #f9a8d4;
+      --bg: #0d0010;
+      --card: rgba(255,255,255,0.05);
+      --border: rgba(236,72,153,0.25);
+      --text: #f3e8ff;
+      --muted: #d8b4fe;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      color: var(--text);
+    }
+
+    /* Atmospheric background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 10%, rgba(147,51,234,0.35) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 80%, rgba(236,72,153,0.3) 0%, transparent 55%),
+        radial-gradient(ellipse 40% 40% at 50% 50%, rgba(107,33,168,0.2) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Floating orbs */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(60px);
+      pointer-events: none;
+      animation: drift 8s ease-in-out infinite alternate;
+    }
+    .orb1 {
+      width: 300px; height: 300px;
+      background: rgba(147,51,234,0.18);
+      top: -80px; left: -80px;
+      animation-delay: 0s;
+    }
+    .orb2 {
+      width: 250px; height: 250px;
+      background: rgba(236,72,153,0.15);
+      bottom: -60px; right: -60px;
+      animation-delay: 3s;
+    }
+    @keyframes drift {
+      from { transform: translate(0,0) scale(1); }
+      to   { transform: translate(30px,20px) scale(1.05); }
+    }
+
+    /* Card */
+    .card {
+      position: relative;
+      z-index: 1;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 48px 40px 40px;
+      width: 100%;
+      max-width: 420px;
+      backdrop-filter: blur(20px);
+      box-shadow:
+        0 0 0 1px rgba(236,72,153,0.08),
+        0 30px 60px rgba(0,0,0,0.5),
+        inset 0 1px 0 rgba(255,255,255,0.08);
+      animation: fadeUp 0.6s cubic-bezier(.22,.68,0,1.2) both;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(28px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Logo / icon */
+    .logo {
+      width: 56px; height: 56px;
+      margin: 0 auto 24px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--purple-mid), var(--pink));
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 8px 24px rgba(236,72,153,0.4);
+    }
+    .logo svg { width: 28px; height: 28px; fill: white; }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.75rem;
+      text-align: center;
+      background: linear-gradient(135deg, #d8b4fe, #f9a8d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 6px;
+      letter-spacing: -0.5px;
+    }
+    .subtitle {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.875rem;
+      margin-bottom: 32px;
+      opacity: 0.8;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--pink-light);
+      margin-bottom: 8px;
+    }
+
+    .input-wrap {
+      position: relative;
+      margin-bottom: 20px;
+    }
+    .input-wrap span {
+      position: absolute;
+      left: 16px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--pink);
+      font-size: 1rem;
+      font-weight: 600;
+      pointer-events: none;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 14px 16px 14px 34px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(236,72,153,0.3);
+      border-radius: 12px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+    }
+    input[type="text"]::placeholder { color: rgba(216,180,254,0.4); }
+    input[type="text"]:focus {
+      border-color: var(--pink);
+      background: rgba(255,255,255,0.09);
+      box-shadow: 0 0 0 3px rgba(236,72,153,0.15);
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--purple-mid) 0%, var(--pink) 100%);
+      color: white;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 6px 20px rgba(236,72,153,0.35);
+    }
+    button::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0);
+      transition: background 0.2s;
+    }
+    button:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(236,72,153,0.45); }
+    button:hover::after { background: rgba(255,255,255,0.07); }
+    button:active { transform: translateY(0); }
+
+    /* Shimmer on button */
+    button::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 60%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+      transition: left 0.5s;
+    }
+    button:hover::before { left: 160%; }
+
+    /* Message area */
+    .msg {
+      margin-top: 20px;
+      border-radius: 12px;
+      padding: 0 16px;
+      overflow: hidden;
+      max-height: 0;
+      opacity: 0;
+      transition: max-height 0.4s cubic-bezier(.22,.68,0,1.2), opacity 0.35s, padding 0.3s;
+    }
+    .msg.show {
+      max-height: 200px;
+      opacity: 1;
+      padding: 16px;
+    }
+    .msg.success {
+      background: rgba(147,51,234,0.15);
+      border: 1px solid rgba(168,85,247,0.4);
+    }
+    .msg.error {
+      background: rgba(236,72,153,0.12);
+      border: 1px solid rgba(236,72,153,0.35);
+    }
+
+    .msg-icon { font-size: 1.3rem; margin-bottom: 6px; }
+    .msg-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+    .msg.success .msg-title { color: #c4b5fd; }
+    .msg.error .msg-title { color: #f9a8d4; }
+    .msg-body {
+      font-size: 0.83rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .divider {
+      display: flex; align-items: center; gap: 12px;
+      margin: 28px 0 18px;
+      color: rgba(216,180,254,0.3);
+      font-size: 0.75rem;
+    }
+    .divider::before, .divider::after {
+      content: ''; flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(216,180,254,0.15), transparent);
+    }
+
+    .btn-adm {
+      display: none;
+      margin-top: 12px;
+      background: linear-gradient(135deg, #3b0764 0%, #6b21a8 100%) !important;
+      border: 1px solid rgba(216,180,254,0.35) !important;
+      box-shadow: 0 6px 20px rgba(107,33,168,0.4) !important;
+      animation: fadeUp 0.4s cubic-bezier(.22,.68,0,1.2) both;
+    }
+    .btn-adm.show { display: block; }
+
+    .back {
+      display: block;
+      text-align: center;
+      font-size: 0.82rem;
+      color: rgba(216,180,254,0.5);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .back:hover { color: var(--pink-light); }
+  </style>
+</head>
+<body>
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+
+  <div class="card">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z" fill="white"/>
+      </svg>
+    </div>
+
+    <h1>Recuperação de Contas</h1>
+    <p class="subtitle">Digite o @ da conta que deseja recuperar</p>
+
+    <label for="username">Nome de usuário</label>
+    <div class="input-wrap">
+      <span>@</span>
+      <input type="text" id="username" placeholder="seunome" autocomplete="off" />
+    </div>
+
+    <button id="btn" onclick="recuperar()">🔍 Recuperar Conta</button>
+
+    <div class="msg" id="msg">
+      <div class="msg-icon" id="msg-icon"></div>
+      <div class="msg-title" id="msg-title"></div>
+      <div class="msg-body" id="msg-body"></div>
+    </div>
+
+    <button class="btn-adm" id="btn-adm">🛡️ Fazer Recuperação Completa</button>
+
+    <div class="divider">ou</div>
+    <a class="back" href="#">← Voltar para o login</a>
+  </div>
+
+  <script>
+    function recuperar() {
+      const input = document.getElementById('username').value.trim();
+      const msg   = document.getElementById('msg');
+      const icon  = document.getElementById('msg-icon');
+      const title = document.getElementById('msg-title');
+      const body  = document.getElementById('msg-body');
+      const btn   = document.getElementById('btn');
+
+      // Reset
+      msg.className = 'msg';
+      document.getElementById('btn-adm').classList.remove('show');
+
+      if (!input) {
+        setTimeout(() => {
+          icon.textContent  = '⚠️';
+          title.textContent = 'Campo vazio';
+          body.textContent  = 'Por favor, insira o @ da conta antes de continuar.';
+          msg.classList.add('show', 'error');
+        }, 10);
+        return;
+      }
+
+      // Loading state
+      btn.textContent = '⏳ Verificando...';
+      btn.disabled = true;
+
+      setTimeout(() => {
+        btn.textContent = '🔍 Recuperar Conta';
+        btn.disabled = false;
+
+        setTimeout(() => {
+          icon.textContent  = '✅';
+          title.textContent = 'Conta encontrada!';
+          body.textContent  = `A conta @${input} pode ser recuperada. Para concluir a recuperação, entre em contato com o ADM do servidor. Ele irá recuperar a sua conta por completo.`;
+          msg.classList.add('show', 'success');
+          document.getElementById('btn-adm').classList.add('show');
+        }, 10);
+      }, 1500);
+    }
+
+    // Allow Enter key
+    document.getElementById('username').addEventListener('keydown', e => {
+      if (e.key === 'Enter') recuperar();
+    });
+  </script>
+</body>
+</html>
